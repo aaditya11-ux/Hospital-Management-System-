@@ -6,10 +6,17 @@ id SERIAL PRIMARY KEY,
 name VARCHAR(100) NOT NULL,
 email VARCHAR(255) UNIQUE NOT NULL,
 password_hash TEXT NOT NULL,
-role VARCHAR(20) NOT NULL DEFAULT 'student'
-CHECK (role IN ('admin', 'teacher', 'student')),
+role VARCHAR(20) NOT NULL DEFAULT 'patient'
+CHECK (role IN ('admin', 'doctor', 'patient')),
 created_at TIMESTAMP NOT NULL DEFAULT NOW()
 )
+`);
+  // moves a Sprint 1 table to hospital roles; safe to run on every start
+  await pool.query(`
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+UPDATE users SET role = CASE role WHEN 'teacher' THEN 'doctor' WHEN 'student' THEN 'patient' ELSE role END;
+ALTER TABLE users ALTER COLUMN role SET DEFAULT 'patient';
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'doctor', 'patient'));
 `);
 }
 
