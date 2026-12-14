@@ -1,4 +1,4 @@
-import express from "express";
+﻿import express from "express";
 import studentsRoutes from "./src/routes/studentRoutes.js"
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
@@ -46,7 +46,8 @@ app.use(errorHandler);
 async function start() {
   try{
     await initDb();
-    app.listen(PORT, ()=>{
+    app.listen(PORT, (err)=>{
+    if (err) { console.error('Could not listen on port ' + PORT + ': ' + err.code + ' ' + err.message); process.exit(1); }
       console.log(`Server started at ${PORT}`)
     });
   }catch(error){
@@ -55,3 +56,4 @@ async function start() {
   }
 }
 start()
+

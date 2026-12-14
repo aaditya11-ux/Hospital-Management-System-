@@ -1,13 +1,41 @@
-body { margin:0; background:#eaf4f3; color:#10343c; font:1.05rem/1.6 "Atkinson Hyperlegible",Arial,sans-serif; }
-a { color:#0b6e75; }
-nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; padding:1rem 5%; background:#fff; }
-nav div { display:flex; gap:1.5rem; }
-.brand { font-weight:700; text-decoration:none; }
+﻿:root { --navy:#10293f; --blue:#2563eb; --bg:#f1f5f9; --line:#dbe3ec; }
+body { margin:0; background:var(--bg); color:#1e293b; font:16px/1.5 Arial,Helvetica,sans-serif; }
+a { color:var(--blue); font-weight:700; text-decoration:none; }
+nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; padding:1rem 5%; background:var(--navy); }
+nav a { color:#fff; } nav div { display:flex; gap:1.5rem; }
 main { max-width:50rem; margin:auto; padding:3rem 1.25rem; }
-h1 { font-size:2.4rem; line-height:1.15; margin-top:0; }
-.button, button { display:inline-block; padding:.7rem 1.4rem; border:0; border-radius:.4rem; background:#0b6e75; color:#fff; font:inherit; text-decoration:none; cursor:pointer; }
-.panel { max-width:28rem; margin:auto; background:#fff; padding:2rem; border-radius:.75rem; }
-label { display:block; margin-bottom:1rem; }
-input:not([type=checkbox]) { display:block; box-sizing:border-box; width:100%; padding:.6rem; font:inherit; }
-.error { color:#b83b3b; }
-dt { font-weight:700; } dd { margin:0 0 .75rem; }
+main:has(.split, .shell) { max-width:none; padding:0; }
+h1 { margin:0 0 .5rem; font-size:2rem; } h2 { margin:0 0 .25rem; }
+.muted { color:#64748b; font-size:.9rem; margin:.25rem 0 1rem; }
+.center { text-align:center; } .cap { text-transform:capitalize; } .error { color:#dc2626; }
+.button, button { display:inline-block; padding:.7rem 1.2rem; border:0; border-radius:.4rem; background:var(--blue); color:#fff; font:700 1rem Arial,sans-serif; cursor:pointer; }
+button:disabled { opacity:.6; }
+.link { background:none; padding:0; color:var(--blue); font-size:.9rem; }
+.card, .panel, article { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1.5rem; }
+.panel { max-width:26rem; margin:auto; }
+label { display:block; margin-bottom:1rem; font-size:.85rem; font-weight:700; }
+input:not([type=checkbox]), select { display:block; box-sizing:border-box; width:100%; margin-top:.3rem; padding:.65rem; border:1px solid var(--line); border-radius:.4rem; background:#f8fafc; font:inherit; }
+.card button { width:100%; }
+.split { display:grid; grid-template-columns:1fr 1fr; min-height:100vh; }
+.split aside { background:var(--navy); color:#fff; padding:3rem; display:flex; flex-direction:column; justify-content:center; }
+.split aside .muted { color:#94a3b8; }
+.split section { display:grid; place-items:center; padding:2rem; }
+.split .card { width:100%; max-width:24rem; }
+.shell { display:grid; grid-template-columns:14rem 1fr; min-height:100vh; }
+.shell aside { background:var(--navy); color:#fff; padding:1.5rem 1rem; display:flex; flex-direction:column; gap:.5rem; }
+.shell aside small { margin-top:auto; color:#94a3b8; }
+.nav { padding:.6rem .8rem; border-radius:.4rem; } .nav.active { background:var(--blue); font-weight:700; }
+.shell section { padding:2rem; }
+.shell header { display:flex; flex-wrap:wrap; justify-content:space-between; }
+.shell .card { margin-bottom:1rem; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:1rem; margin-bottom:1rem; }
+.stats strong { display:block; font-size:1.4rem; color:var(--blue); }
+.scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th { background:var(--navy); color:#fff; text-align:left; padding:.6rem; font-size:.8rem; }
+td { padding:.6rem; border-bottom:1px solid var(--line); font-size:.9rem; }
+.pill { padding:.15rem .6rem; border-radius:1rem; font-size:.75rem; font-weight:700; }
+.pill.confirmed { background:#dcfce7; color:#15803d; }
+.pill.waiting { background:#fef3c7; color:#b45309; }
+.pill.completed { background:#dbeafe; color:#1d4ed8; }
+@media (max-width:700px) { .split, .shell { grid-template-columns:1fr; } .split aside { padding:2rem; } }
