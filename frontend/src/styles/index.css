@@ -39,3 +39,8 @@ td { padding:.6rem; border-bottom:1px solid var(--line); font-size:.9rem; }
 .pill.waiting { background:#fef3c7; color:#b45309; }
 .pill.completed { background:#dbeafe; color:#1d4ed8; }
 @media (max-width:700px) { .split, .shell { grid-template-columns:1fr; } .split aside { padding:2rem; } }
+.shell aside a { color:#fff; }
+.fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:0 1rem; }
+button.gray { background:#64748b; margin-left:.5rem; width:auto; }
+.card form button, form.card button { width:auto; }
+.link.red { color:#dc2626; }

@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 
 const VIEWS = {
@@ -58,7 +58,7 @@ export default function Dashboard() {
     <div className="shell">
       <aside>
         <h2>MediCare HMS</h2>
-        {view.menu.map((m, i) => <span key={m} className={i === 0 ? "nav active" : "nav"}>{m}</span>)}
+        {view.menu.map((m, i) => (m === "Patients" || m === "My Patients") ? <Link key={m} className="nav" to="/patients">{m}</Link> : <span key={m} className={i === 0 ? "nav active" : "nav"}>{m}</span>)}
         <small>Logged in as: {user.name}</small>
       </aside>
       <section>
@@ -100,3 +100,4 @@ export default function Dashboard() {
     </div>
   );
 }
+
