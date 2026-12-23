@@ -1,4 +1,4 @@
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+﻿const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateRegister(body) {
   const { name, email, password } = body ?? {};
@@ -21,6 +21,9 @@ export function validateRegister(body) {
   if (password.length > 72) {
     return "Password must be at most 72 characters";
   }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return "Password must contain a letter and a number";
+  }
   return null;
 }
 export function validateLogin(body) {
@@ -35,3 +38,4 @@ export function validateLogin(body) {
   }
   return null;
 }
+
