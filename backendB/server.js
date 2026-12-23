@@ -52,10 +52,11 @@ async function start() {
     if (err) { console.error('Could not listen on port ' + PORT + ': ' + err.code + ' ' + err.message); process.exit(1); }
       console.log(`Server started at ${PORT}`)
     });
-  }catch(error){
-    console.error("Could not start the server: ", error.message);
-    process.exit();
-  }
+  } catch(error){
+    console.error("Could not start the server:");
+    console.error(error);
+    process.exit(1);
+}
 }
 start()
 
