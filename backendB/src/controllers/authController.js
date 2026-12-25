@@ -10,6 +10,9 @@ export async function register(req, res) {
     throw new AppError(error, 400);
   }
   const role = req.body.role;
+  if (role !== "admin" && !req.file) {
+    throw new AppError("Profile picture is required", 400);
+  }
   if (!ROLES.includes(role)) {
     throw new AppError("Please select a valid role", 400);
   }
@@ -20,7 +23,7 @@ export async function register(req, res) {
     throw new AppError("Email already registered", 409);
   }
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash, role);
+  const user = await createUser(name, email, passwordHash, role, req.file ? req.file.filename : null);
   res.status(201).json({ message: "Registered successfully", user });
 }
 
@@ -41,7 +44,7 @@ export async function login(req, res) {
   res.cookie(COOKIE_NAME, token, cookieOptions);
   res.json({
     message: "Logged in successfully",
-    user: { id: user.id, name: user.name, email: user.email, role: user.role },
+    user: { id: user.id, name: user.name, email: user.email, role: user.role, avatar: user.avatar },
   });
 }
 
@@ -55,5 +58,6 @@ export async function me(req, res) {
 
 export function logout(req, res) {
   res.clearCookie(COOKIE_NAME, clearCookieOptions);
-  res.json({ message: "Logged out successfully" });
+ 
 }
+
