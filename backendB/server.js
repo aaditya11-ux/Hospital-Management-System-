@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import { uploadAvatar } from "./src/middleware/uploadMiddleware.js";
 import appointmentRoutes from "./src/routes/appointmentRoutes.js";
 import patientRoutes from "./src/routes/patientRoutes.js";
+import myAppointmentRoutes from "./src/routes/myAppointmentRoutes.js";
 import authRoutes from "./src/routes/authRoutes.js"
 import { protect } from "./src/middleware/authMiddleware.js";
 
@@ -42,6 +43,7 @@ app.post("/api/auth/register", uploadAvatar);
 app.use("/uploads", express.static("uploads"));
 app.use("/api/patients", protect, patientRoutes);
 app.use("/api/appointments", protect, appointmentRoutes);
+app.use("/api/my-appointments", protect, myAppointmentRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use(notFound);
