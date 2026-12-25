@@ -39,6 +39,7 @@ export default function Login() {
               <option value="doctor">Doctor</option>
               <option value="receptionist">Receptionist</option>
               <option value="pharmacist">Pharmacist</option>
+              <option value="patient">Patient</option>
             </select>
           </label>
           {error && <p className="error" role="alert">{error}</p>}

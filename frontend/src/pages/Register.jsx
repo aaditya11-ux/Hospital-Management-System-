@@ -31,6 +31,7 @@ export default function Register() {
           <option value="doctor">Doctor</option>
           <option value="receptionist">Receptionist</option>
           <option value="pharmacist">Pharmacist</option>
+          <option value="patient">Patient</option>
         </select>
       </label>
       <label>Profile picture {role === "admin" ? "(optional)" : "(required)"}
