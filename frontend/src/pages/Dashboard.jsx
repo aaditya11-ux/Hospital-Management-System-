@@ -1,106 +1,93 @@
 ﻿import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { api } from "../api.js";
+import { api, appointmentsApi } from "../api.js";
 
-const VIEWS = {
-  admin: {
-    title: "Dashboard",
-    menu: ["Dashboard", "Patients", "Appointments", "Doctors", "Prescriptions", "Pharmacy", "Reports"],
-    stats: [["Total Patients", "1,248"], ["Appointments Today", "36"], ["Doctors on Duty", "14"], ["Low Stock Medicines", "5"]],
-    heading: "Today's Appointments",
-    cols: ["Time", "Patient", "Doctor", "Status"],
-    rows: [
-      ["09:00 AM", "Anita Sharma", "Dr. Thapa", "Confirmed"],
-      ["09:30 AM", "Ramesh Karki", "Dr. Joshi", "Waiting"],
-      ["10:00 AM", "Sita Rai", "Dr. Thapa", "Completed"],
-      ["10:30 AM", "Mohan Gurung", "Dr. Shrestha", "Confirmed"],
-      ["11:00 AM", "Puja Tamang", "Dr. Joshi", "Waiting"],
-    ],
-  },
-  doctor: {
-    title: "Doctor Dashboard",
-    menu: ["Dashboard", "My Patients", "Appointments", "Prescriptions"],
-    stats: [["My Appointments", "12"], ["Patients Waiting", "3"], ["Completed", "8"], ["Prescriptions Issued", "9"]],
-    heading: "My Appointments Today",
-    cols: ["Time", "Patient", "Reason", "Status", "Action"],
-    rows: [
-      ["09:00 AM", "Anita Sharma", "Fever and cough", "Completed", "Open"],
-      ["09:30 AM", "Ramesh Karki", "Back pain", "Waiting", "Open"],
-      ["10:00 AM", "Sita Rai", "Regular check-up", "Waiting", "Open"],
-      ["10:30 AM", "Mohan Gurung", "Skin allergy", "Confirmed", "Open"],
-      ["11:00 AM", "Puja Tamang", "Follow-up visit", "Confirmed", "Open"],
-    ],
-  },
-};
-const OTHER = { title: "Dashboard", menu: ["Dashboard"], stats: [] };
+const STAFF = ["admin", "doctor", "receptionist"];
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
+  const [rows, setRows] = useState([]);
   const [failed, setFailed] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    api("me").then((d) => setUser(d.user)).catch(() => setFailed(true));
+    api("me").then((d) => {
+      setUser(d.user);
+      if (STAFF.includes(d.user.role)) {
+        appointmentsApi().then((a) => setRows(a.appointments)).catch((e) => setError(e.message));
+      }
+    }).catch(() => setFailed(true));
   }, []);
 
   if (failed) return <Navigate to="/login" replace />;
   if (!user) return <p className="center">Loading your account…</p>;
+  if (user.role === "patient") return <Navigate to="/my-appointments" replace />;
 
   async function logout() {
     await api("logout", undefined, "POST");
     navigate("/login");
   }
 
-  const view = VIEWS[user.role] || OTHER;
-  const created = new Date(user.created_at).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
+  const isStaff = STAFF.includes(user.role);
+  const today = new Date().toLocaleDateString("en-CA");
+  const todays = rows.filter((a) => a.appointment_date === today);
+  const count = (status) => rows.filter((a) => a.status === status).length;
+  const stats = [
+    ["Appointments today", todays.length],
+    ["Scheduled", count("Scheduled")],
+    ["Completed", count("Completed")],
+    ["Cancelled", count("Cancelled")],
+  ];
 
   return (
     <div className="shell">
       <aside>
         <h2>MediCare HMS</h2>
-        {view.menu.map((m, i) => (m === "Patients" || m === "My Patients" || m === "Appointments") ? <Link key={m} className="nav" to={m === "Appointments" ? "/appointments" : "/patients"}>{m}</Link> : <span key={m} className={i === 0 ? "nav active" : "nav"}>{m}</span>)}
+        <span className="nav active">Dashboard</span>
+        {isStaff && <Link className="nav" to="/patients">{user.role === "doctor" ? "My Patients" : "Patients"}</Link>}
+        {isStaff && <Link className="nav" to="/appointments">Appointments</Link>}
         <small>Logged in as: {user.name}</small>
       </aside>
       <section>
-        <header>
-          <div><h1>{view.title}</h1><p className="muted">Overview of today's hospital activity.</p></div>
+        <header style={{ paddingRight: 24 }}>
+          <div><h1 style={{ textTransform: "capitalize" }}>{user.role} dashboard</h1></div>
           <p className="muted"><b>{user.name}</b> | <button className="link" onClick={logout}>Logout</button></p>
         </header>
-        <div className="stats">
-          {view.stats.map(([label, value]) => (
-            <div className="card" key={label}><span className="muted">{label}</span><strong>{value}</strong></div>
-          ))}
-        </div>
-        {view.rows && (
+        {error && <p className="error" role="alert">{error}</p>}
+
+        {isStaff && (<>
+          <div className="stats">
+            {stats.map(([label, value]) => (
+              <div className="card" key={label}><span className="muted">{label}</span><strong>{value}</strong></div>
+            ))}
+          </div>
           <div className="card">
-            <h3>{view.heading}</h3>
+            <h3>Today's appointments</h3>
             <div className="scroll">
               <table>
-                <thead><tr>{view.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th></tr></thead>
                 <tbody>
-                  {view.rows.map((r) => (
-                    <tr key={r[0] + r[1]}>
-                      {r.map((cell, i) => (
-                        <td key={i}>{view.cols[i] === "Status" ? <span className={"pill " + cell.toLowerCase()}>{cell}</span> : cell}</td>
-                      ))}
+                  {todays.map((a) => (
+                    <tr key={a.id}>
+                      <td>{a.time_slot}</td><td>{a.patient_name}</td><td>{a.doctor_name}</td><td>{a.reason}</td>
+                      <td><span className={"pill " + a.status.toLowerCase()}>{a.status}</span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {todays.length === 0 && <p className="muted">No appointments today.</p>}
             </div>
           </div>
-        )}
+        </>)}
+
         <div className="card">
           <h3>My account</h3>
           {user.avatar ? <img className="avatar" src={"/uploads/avatars/" + user.avatar} alt="Profile" /> : <p className="muted">No profile picture</p>}
-          <p>User name: <b>{user.name}</b></p>
-          <p>Role: <b className="cap">{user.role}</b></p>
-          <p>Account created: <b>{created}</b></p>
+          <p>Name: <b>{user.name}</b></p>
+          <p>Email: <b>{user.email}</b></p>
         </div>
       </section>
     </div>
   );
 }
-
-
-
