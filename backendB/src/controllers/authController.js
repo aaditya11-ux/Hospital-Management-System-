@@ -1,4 +1,4 @@
-﻿import bcrypt from "bcryptjs";
+import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
 import { validateRegister, validateLogin } from "../utils/validator.js";
 import { signToken, COOKIE_NAME, cookieOptions, clearCookieOptions } from "../utils/token.js";
@@ -58,6 +58,7 @@ export async function me(req, res) {
 
 export function logout(req, res) {
   res.clearCookie(COOKIE_NAME, clearCookieOptions);
+  res.json({ message: "Logged out successfully" });
  
 }
 
