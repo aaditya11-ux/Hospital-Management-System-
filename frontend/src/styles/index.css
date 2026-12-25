@@ -44,3 +44,6 @@ td { padding:.6rem; border-bottom:1px solid var(--line); font-size:.9rem; }
 button.gray { background:#64748b; margin-left:.5rem; width:auto; }
 .card form button, form.card button { width:auto; }
 .link.red { color:#dc2626; }
+.avatar { display:block; width:5rem; height:5rem; margin:.5rem 0 1rem; border-radius:50%; object-fit:cover; border:2px solid var(--line); }
+.pill.scheduled { background:#dbeafe; color:#1d4ed8; }
+.pill.cancelled { background:#fee2e2; color:#b91c1c; }
