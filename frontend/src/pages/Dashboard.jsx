@@ -58,7 +58,7 @@ export default function Dashboard() {
     <div className="shell">
       <aside>
         <h2>MediCare HMS</h2>
-        {view.menu.map((m, i) => (m === "Patients" || m === "My Patients") ? <Link key={m} className="nav" to="/patients">{m}</Link> : <span key={m} className={i === 0 ? "nav active" : "nav"}>{m}</span>)}
+        {view.menu.map((m, i) => (m === "Patients" || m === "My Patients" || m === "Appointments") ? <Link key={m} className="nav" to={m === "Appointments" ? "/appointments" : "/patients"}>{m}</Link> : <span key={m} className={i === 0 ? "nav active" : "nav"}>{m}</span>)}
         <small>Logged in as: {user.name}</small>
       </aside>
       <section>
@@ -92,6 +92,7 @@ export default function Dashboard() {
         )}
         <div className="card">
           <h3>My account</h3>
+          {user.avatar ? <img className="avatar" src={"/uploads/avatars/" + user.avatar} alt="Profile" /> : <p className="muted">No profile picture</p>}
           <p>User name: <b>{user.name}</b></p>
           <p>Role: <b className="cap">{user.role}</b></p>
           <p>Account created: <b>{created}</b></p>
@@ -100,4 +101,6 @@ export default function Dashboard() {
     </div>
   );
 }
+
+
 
