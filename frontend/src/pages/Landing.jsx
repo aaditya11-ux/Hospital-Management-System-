@@ -11,6 +11,7 @@ const services = [
 ];
 
 const css = `
+main:has(> .medicare-home) { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
 .medicare-home {
   max-width: none !important;
   width: 100%;
@@ -202,7 +203,7 @@ export default function Landing() {
         <p className="description">Comprehensive services for your health and well-being.</p>
 
         <div className="service-grid">
-          {services.map(([icon, title, desc]) => (
+         {services.map(({ icon, title, desc }) => (
             <article className="service-card" key={title}>
               <div className="service-icon">{icon}</div>
               <h3>{title}</h3>
