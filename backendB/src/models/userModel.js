@@ -1,6 +1,6 @@
 ﻿import pool from "../config/db.js";
 
-export const ROLES = ["admin", "doctor", "receptionist", "pharmacist"];
+export const ROLES = ["admin", "doctor", "receptionist", "pharmacist", "patient"];
 
 export async function createUsersTable() {
   await pool.query(`
@@ -15,9 +15,9 @@ created_at TIMESTAMP NOT NULL DEFAULT NOW()
 `);
   await pool.query(`
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
-UPDATE users SET role = 'receptionist' WHERE role NOT IN ('admin', 'doctor', 'receptionist', 'pharmacist');
+UPDATE users SET role = 'receptionist' WHERE role NOT IN ('admin', 'doctor', 'receptionist', 'pharmacist', 'patient');
 ALTER TABLE users ALTER COLUMN role SET DEFAULT 'receptionist';
-ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'doctor', 'receptionist', 'pharmacist'));
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'doctor', 'receptionist', 'pharmacist', 'patient'));
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar VARCHAR(255);
 `);
 }
