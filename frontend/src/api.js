@@ -13,3 +13,4 @@
 export const api = (path, body, method = body ? "POST" : "GET") => send(`/api/auth/${path}`, body, method);
 export const patientsApi = (path = "", body, method = body ? "POST" : "GET") => send(`/api/patients${path}`, body, method);
 export const appointmentsApi = (path = "", body, method = body ? "POST" : "GET") => send(`/api/appointments${path}`, body, method);
+export const myApi = (path = "", body, method = body ? "POST" : "GET") => send(`/api/my-appointments${path}`, body, method);

@@ -7,6 +7,7 @@ import Terms from "./pages/Terms.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Patients from "./pages/Patients.jsx";
 import Appointments from "./pages/Appointments.jsx";
+import MyAppointments from "./pages/MyAppointments.jsx";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/patients" element={<Patients />} />
           <Route path="/appointments" element={<Appointments />} />
+          <Route path="/my-appointments" element={<MyAppointments />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
