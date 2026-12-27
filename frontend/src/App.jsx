@@ -1,4 +1,5 @@
-﻿import { Routes, Route, Navigate } from "react-router-dom";
+﻿
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
@@ -10,10 +11,14 @@ import Appointments from "./pages/Appointments.jsx";
 import MyAppointments from "./pages/MyAppointments.jsx";
 
 export default function App() {
+  const location = useLocation();
+  const isLandingPage = location.pathname === "/";
+
   return (
     <>
-      <Navbar />
-      <main>
+      {!isLandingPage && <Navbar />}
+
+      <main className={isLandingPage ? "landing-main" : ""}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
@@ -29,4 +34,3 @@ export default function App() {
     </>
   );
 }
-
