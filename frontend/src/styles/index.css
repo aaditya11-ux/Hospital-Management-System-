@@ -47,3 +47,91 @@ button.gray { background:#64748b; margin-left:.5rem; width:auto; }
 .avatar { display:block; width:5rem; height:5rem; margin:.5rem 0 1rem; border-radius:50%; object-fit:cover; border:2px solid var(--line); }
 .pill.scheduled { background:#dbeafe; color:#1d4ed8; }
 .pill.cancelled { background:#fee2e2; color:#b91c1c; }
+/* Responsive and accessibility improvements */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+.button,
+a,
+input,
+select {
+  transition: all 0.2s ease;
+}
+
+button:hover,
+.button:hover {
+  filter: brightness(1.1);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--blue);
+  outline: none;
+}
+
+table {
+  min-width: 35rem;
+}
+
+@media (max-width: 700px) {
+  nav {
+    padding: 1rem;
+  }
+
+  nav div {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .shell section {
+    padding: 1rem;
+    min-width: 0;
+  }
+
+  .split aside {
+    padding: 1.5rem;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .card,
+  .panel,
+  article {
+    padding: 1rem;
+  }
+
+  button.gray {
+    margin: 0.5rem 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
