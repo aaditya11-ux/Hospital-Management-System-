@@ -135,3 +135,34 @@ table {
     transition: none !important;
   }
 }
+/* Button and form styling improvements */
+
+button,
+.button {
+  min-height: 42px;
+  letter-spacing: 0.2px;
+}
+
+button:active,
+.button:active {
+  transform: scale(0.98);
+}
+
+input,
+select {
+  min-height: 42px;
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+label {
+  line-height: 1.6;
+}
+
+.card,
+.panel,
+article {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
