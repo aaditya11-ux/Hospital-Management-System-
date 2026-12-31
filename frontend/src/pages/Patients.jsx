@@ -19,6 +19,8 @@ export default function Patients() {
   const [editId, setEditId] = useState(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   const load = () =>
     patientsApi()
@@ -48,18 +50,39 @@ export default function Patients() {
     [p.name, p.phone, p.address, String(p.id)]
       .join(" ")
       .toLowerCase()
-      .includes(search.toLowerCase())
+      .includes(search.trim().toLowerCase())
   );
 
   async function submit(e) {
     e.preventDefault();
+    if (saving) return;
+
     setError("");
+
+    const patientData = {
+      ...form,
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+    };
+
+    if (!patientData.name || !patientData.age || !patientData.phone) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(patientData.phone)) {
+      setError("Phone number must contain exactly 10 digits.");
+      return;
+    }
+
+    setSaving(true);
 
     try {
       if (editId) {
-        await patientsApi(`/${editId}`, form, "PUT");
+        await patientsApi(`/${editId}`, patientData, "PUT");
       } else {
-        await patientsApi("", form);
+        await patientsApi("", patientData);
       }
 
       setForm(EMPTY);
@@ -67,17 +90,28 @@ export default function Patients() {
       await load();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setSaving(false);
     }
   }
 
   async function remove(id) {
-    if (!window.confirm("Are you sure you want to delete this patient?")) return;
+    if (deletingId) return;
+
+    if (!window.confirm("Are you sure you want to delete this patient?")) {
+      return;
+    }
+
+    setError("");
+    setDeletingId(id);
 
     try {
       await patientsApi(`/${id}`, undefined, "DELETE");
       await load();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -90,12 +124,15 @@ export default function Patients() {
       phone: p.phone,
       address: p.address || "",
     });
+
+    setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function cancelEdit() {
     setEditId(null);
     setForm(EMPTY);
+    setError("");
   }
 
   return (
@@ -192,6 +229,7 @@ export default function Patients() {
                     value={form.name}
                     onChange={set("name")}
                     minLength="2"
+                    maxLength="100"
                     required
                   />
                 </label>
@@ -211,7 +249,11 @@ export default function Patients() {
 
                 <label>
                   Gender *
-                  <select value={form.gender} onChange={set("gender")}>
+                  <select
+                    value={form.gender}
+                    onChange={set("gender")}
+                    required
+                  >
                     <option>Male</option>
                     <option>Female</option>
                     <option>Other</option>
@@ -221,10 +263,11 @@ export default function Patients() {
                 <label>
                   Phone Number *
                   <input
+                    type="tel"
                     placeholder="10-digit phone number"
                     value={form.phone}
                     onChange={set("phone")}
-                    pattern="\d{10}"
+                    pattern="[0-9]{10}"
                     maxLength="10"
                     required
                   />
@@ -247,13 +290,22 @@ export default function Patients() {
                     type="button"
                     className="patients-cancel-btn"
                     onClick={cancelEdit}
+                    disabled={saving}
                   >
                     Cancel
                   </button>
                 )}
 
-                <button type="submit" className="patients-submit-btn">
-                  {editId ? "✓ Update Patient" : "+ Save Patient"}
+                <button
+                  type="submit"
+                  className="patients-submit-btn"
+                  disabled={saving}
+                >
+                  {saving
+                    ? "Saving..."
+                    : editId
+                      ? "✓ Update Patient"
+                      : "+ Save Patient"}
                 </button>
               </div>
             </form>
@@ -280,6 +332,15 @@ export default function Patients() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            )}
           </div>
 
           <div className="patients-table-wrapper">
@@ -299,7 +360,9 @@ export default function Patients() {
               <tbody>
                 {filteredRows.map((p) => (
                   <tr key={p.id}>
-                    <td><span className="patients-id">#{p.id}</span></td>
+                    <td>
+                      <span className="patients-id">#{p.id}</span>
+                    </td>
                     <td>
                       <div className="patients-name-cell">
                         <div className="patients-row-avatar">
@@ -321,6 +384,7 @@ export default function Patients() {
                           <button
                             className="patients-edit-btn"
                             onClick={() => edit(p)}
+                            disabled={Boolean(deletingId)}
                           >
                             Edit
                           </button>
@@ -329,8 +393,9 @@ export default function Patients() {
                             <button
                               className="patients-delete-btn"
                               onClick={() => remove(p.id)}
+                              disabled={deletingId === p.id}
                             >
-                              Delete
+                              {deletingId === p.id ? "Deleting..." : "Delete"}
                             </button>
                           )}
                         </div>
@@ -350,6 +415,11 @@ export default function Patients() {
                     ? "Try searching with a different name or phone number."
                     : "Patient records will appear here after registration."}
                 </p>
+                {search && (
+                  <button type="button" onClick={() => setSearch("")}>
+                    Clear Search
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -363,4 +433,3 @@ export default function Patients() {
     </div>
   );
 }
-
